@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scratch Python Studio - Electron</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+    <div class="bg-grid"></div>
+    <div class="app-shell">
+      <header class="topbar card">
+        <div class="brand">
+          <p class="kicker">Visual Programming</p>
+          <h1>Scratch Python Studio</h1>
+          <p class="subtitle">Animated Electron edition with game, sandbox, and export-first editor workflow.</p>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="Modes">
+          <button class="mode-btn active" data-mode="game">Game Mode</button>
+          <button class="mode-btn" data-mode="sandbox">Sandbox Mode</button>
+          <button class="mode-btn" data-mode="editor">Editor Mode</button>
+        </div>
+        <div class="status-pill" id="global-status">Ready</div>
+      </header>
+
+      <main class="mode-stack">
+        <section class="mode-panel active" id="mode-game">
+          <div class="mode-grid game-grid">
+            <article class="card">
+              <h2>Game Script Lab</h2>
+              <p class="hint">You control the player by editing the player script. Enemy template is also editable.</p>
+              <div class="inline-two">
+                <select id="game-script-target">
+                  <option value="player">Player Script</option>
+                  <option value="enemy">Enemy Template Script</option>
+                </select>
+                <button id="game-reset-selected-script" class="muted">Reset Selected Script</button>
+              </div>
+              <div id="game-editor" class="editor-host"></div>
+              <div class="actions-row">
+                <button id="game-apply-script">Apply Script To Current Level</button>
+                <button id="game-restart-level" class="muted">Restart Current Level</button>
+                <button id="game-send-sandbox">Send Game To Sandbox</button>
+              </div>
+            </article>
+            <article class="card">
+              <div class="toolbar">
+                <button id="game-start">Start Campaign</button>
+                <button class="muted" id="game-stop">Stop</button>
+                <button class="muted" id="game-restart-campaign">Restart Campaign</button>
+                <div class="status-inline" id="game-level">Level 1 / 6</div>
+                <div class="status-inline" id="game-status">Ready</div>
+              </div>
+              <canvas id="game-canvas" width="780" height="460"></canvas>
+              <div class="scorebar" id="game-score">Level: 1 | Score: 0/4 | Lives: 4 | Campaign Coins: 0</div>
+              <div class="log-box" id="game-log"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="mode-panel" id="mode-sandbox">
+          <div class="mode-grid sandbox-grid">
+            <article class="card">
+              <h2>Project Objects</h2>
+              <p class="hint">Manage sprites and variables for a fully custom runtime playground.</p>
+
+              <div class="group">
+                <label>Sprites</label>
+                <select id="sandbox-sprite-list" size="7"></select>
+                <div class="actions-row compact">
+                  <button id="sandbox-add-sprite">Add</button>
+                  <button id="sandbox-dup-sprite">Duplicate</button>
+                  <button class="danger" id="sandbox-remove-sprite">Remove</button>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <label>Name</label><input id="sandbox-sprite-name" />
+                <label>X</label><input id="sandbox-sprite-x" />
+                <label>Y</label><input id="sandbox-sprite-y" />
+                <label>Heading</label><input id="sandbox-sprite-heading" />
+                <label>Size</label><input id="sandbox-sprite-size" />
+                <label>Color</label><input id="sandbox-sprite-color" />
+                <label>Shape</label>
+                <select id="sandbox-sprite-shape">
+                  <option>circle</option>
+                  <option>square</option>
+                  <option>triangle</option>
+                </select>
+              </div>
+              <div class="actions-row compact">
+                <button id="sandbox-apply-sprite">Apply Properties</button>
+              </div>
+
+              <div class="group">
+                <label>Variables</label>
+                <select id="sandbox-var-list" size="5"></select>
+                <div class="inline-two">
+                  <input id="sandbox-var-name" placeholder="name" />
+                  <input id="sandbox-var-value" placeholder="value" />
+                </div>
+                <div class="actions-row compact">
+                  <button id="sandbox-var-set">Set / Update</button>
+                  <button class="danger" id="sandbox-var-remove">Remove</button>
+                </div>
+              </div>
+
+              <div class="actions-row compact">
+                <button id="sandbox-save-json">Save JSON</button>
+                <button id="sandbox-load-json">Load JSON</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="toolbar">
+                <button id="sandbox-run">Run Sandbox</button>
+                <button class="muted" id="sandbox-stop">Stop</button>
+                <button class="muted" id="sandbox-reset">Reset</button>
+                <div class="status-inline" id="sandbox-status">Sandbox idle</div>
+              </div>
+              <canvas id="sandbox-canvas" width="840" height="500"></canvas>
+              <div class="scorebar" id="sandbox-vars">No variables yet</div>
+              <div class="log-box" id="sandbox-log"></div>
+            </article>
+
+            <article class="card">
+              <h2>Sandbox Script Editor</h2>
+              <p class="hint">Each selected sprite has its own visual script.</p>
+              <div id="sandbox-editor" class="editor-host"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="mode-panel" id="mode-editor">
+          <div class="mode-grid editor-grid">
+            <article class="card">
+              <h2>Project Setup</h2>
+              <div class="form-grid">
+                <label>Name</label><input id="editor-project-name" />
+                <label>Width</label><input id="editor-project-width" />
+                <label>Height</label><input id="editor-project-height" />
+                <label>FPS</label><input id="editor-project-fps" />
+              </div>
+              <div class="actions-row compact">
+                <button id="editor-apply-settings">Apply Settings</button>
+              </div>
+
+              <div class="group">
+                <label>Sprites / Scripts</label>
+                <select id="editor-sprite-list" size="8"></select>
+                <div class="actions-row compact">
+                  <button id="editor-add-sprite">Add</button>
+                  <button id="editor-dup-sprite">Duplicate</button>
+                  <button class="danger" id="editor-remove-sprite">Remove</button>
+                </div>
+              </div>
+
+              <div class="actions-row compact">
+                <button id="editor-load-json">Load JSON</button>
+                <button id="editor-save-json">Save JSON</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <h2>Visual Script Authoring</h2>
+              <p class="hint">Build behavior blocks and export production-ready Python scripts.</p>
+              <div id="editor-script" class="editor-host"></div>
+              <div class="actions-row">
+                <button id="editor-validate">Validate</button>
+                <button id="editor-refresh-preview">Refresh Preview</button>
+                <button id="editor-export-python">Export Python Script</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <h2>Generated Python Preview</h2>
+              <pre id="editor-preview"></pre>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./renderer.js"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "scratch-python-electron-studio",
+  "version": "1.0.0",
+  "description": "Animated Scratch-like visual programming studio with Python export",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "keywords": [
+    "electron",
+    "visual-programming",
+    "scratch",
+    "python"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.3.1"
+  }
+}
